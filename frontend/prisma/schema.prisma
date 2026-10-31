@@ -1,0 +1,90 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  STUDENT
+  ADMIN
+}
+
+model User {
+  id              String            @id @default(uuid())
+  nim             String?           @unique
+  name            String
+  email           String            @unique
+  role            Role              @default(STUDENT)
+  
+  // Relasi
+  interest        StudentInterest?
+  grades          StudentGrade[]
+  recommendations Recommendation[]
+  
+  createdAt       DateTime          @default(now())
+}
+
+model Course {
+  id               String            @id @default(uuid())
+  code             String            @unique // cth: ISI4A3
+  name             String            // cth: Data Mining
+  description      String            @db.Text
+  syllabusTags     String            @db.Text // Topik mata kuliah untuk Content-Based
+  credits          Int
+  isElective       Boolean           @default(false)
+  
+  // Relasi
+  prerequisites    Prerequisite[]    @relation("CoursePrerequisite")
+  requiredFor      Prerequisite[]    @relation("CourseRequiredFor")
+  studentGrades    StudentGrade[]
+  recommendations  Recommendation[]
+}
+
+model Prerequisite {
+  id               String @id @default(uuid())
+  courseId         String // Mata kuliah pilihan
+  prerequisiteId   String // Mata kuliah dasar yang harus diambil
+  
+  course           Course @relation("CoursePrerequisite", fields: [courseId], references: [id])
+  prerequisite     Course @relation("CourseRequiredFor", fields: [prerequisiteId], references: [id])
+}
+
+model StudentGrade {
+  id       String @id @default(uuid())
+  userId   String
+  courseId String
+  grade    String // A, AB, B, BC, C, D, E
+  score    Float  // 4.0, 3.5, 3.0, 2.5, 2.0, 1.0, 0.0
+
+  user     User   @relation(fields: [userId], references: [id])
+  course   Course @relation(fields: [courseId], references: [id])
+
+  @@unique([userId, courseId])
+}
+
+model StudentInterest {
+  id                String @id @default(uuid())
+  userId            String @unique
+  interestText      String @db.Text // Teks preferensi minat dari form
+  careerAspirations String @db.Text // Teks aspirasi karir
+  
+  user              User   @relation(fields: [userId], references: [id])
+}
+
+model Recommendation {
+  id               String @id @default(uuid())
+  userId           String
+  courseId         String
+  totalScore       Float  // 0.0 - 1.0 (Hybrid Score)
+  interestScore    Float  // 0.0 - 1.0 (Cosine Similarity)
+  readinessScore   Float  // 0.0 - 1.0 (AHP)
+  reason           String @db.Text // Penjelasan (XAI)
+
+  user             User   @relation(fields: [userId], references: [id])
+  course           Course @relation(fields: [courseId], references: [id])
+
+  createdAt        DateTime @default(now())
+}
