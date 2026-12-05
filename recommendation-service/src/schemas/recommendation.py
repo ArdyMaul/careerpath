@@ -3,26 +3,26 @@ from pydantic import BaseModel, Field
 
 
 class CourseGradeInput(BaseModel):
-    course_code: str = Field(..., example="CS101")
-    course_name: Optional[str] = Field(None, example="Data Structures & Algorithms")
-    grade_point: float = Field(..., ge=0.0, le=4.0, example=3.75)
-    credits: int = Field(..., gt=0, le=10, example=4)
+    course_code: str = Field(..., examples=["CS101"])
+    course_name: Optional[str] = Field(None, examples=["Data Structures & Algorithms"])
+    grade_point: float = Field(..., ge=0.0, le=4.0, examples=[3.75])
+    credits: int = Field(..., gt=0, le=10, examples=[4])
     category: str = Field(
         ...,
         description="Category matching AHP criteria, e.g. CORE_COMPUTING, MATH_STATS, DOMAIN_SPECIALTY",
-        example="CORE_COMPUTING"
+        examples=["CORE_COMPUTING"]
     )
 
 
 class StudentProfileInput(BaseModel):
-    student_id: str = Field(..., example="13520001")
+    student_id: str = Field(..., examples=["13520001"])
     interest_narrative: str = Field(
         ...,
         description="Free text expressing passions, projects, and domain interests for TF-IDF Cosine matching",
-        example="I love deep learning, computer vision, training neural networks, and statistical machine learning in Python."
+        examples=["I love deep learning, computer vision, training neural networks, and statistical machine learning in Python."]
     )
-    career_aspirations: Optional[str] = Field(None, example="AI Researcher / ML Engineer")
-    cumulative_gpa: float = Field(..., ge=0.0, le=4.0, example=3.65)
+    career_aspirations: Optional[str] = Field(None, examples=["AI Researcher / ML Engineer"])
+    cumulative_gpa: float = Field(..., ge=0.0, le=4.0, examples=[3.65])
     grades: List[CourseGradeInput] = Field(..., min_length=1)
     alpha_weight: float = Field(
         default=0.50,
@@ -33,9 +33,9 @@ class StudentProfileInput(BaseModel):
 
 
 class CareerProfileInput(BaseModel):
-    id: str = Field(..., example="a1000000-0000-0000-0000-000000000001")
-    title: str = Field(..., example="Data Scientist / AI Engineer")
-    description: str = Field(..., example="Designs and deploys statistical and machine learning models.")
+    id: str = Field(..., examples=["a1000000-0000-0000-0000-000000000001"])
+    title: str = Field(..., examples=["Data Scientist / AI Engineer"])
+    description: str = Field(..., examples=["Designs and deploys statistical and machine learning models."])
     target_corpus: str = Field(
         ...,
         description="Curated domain text corpus used as vector reference for Content-Based Filtering"

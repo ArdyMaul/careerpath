@@ -1,0 +1,11 @@
+{
+  "include": [
+    "recommendation-service"
+  ],
+  "venvPath": "recommendation-service",
+  "venv": ".venv",
+  "extraPaths": [
+    "recommendation-service"
+  ],
+  "typeCheckingMode": "basic"
+}
