@@ -63,6 +63,9 @@ services:
     environment:
       - NODE_ENV=production
       - NEXT_PUBLIC_API_URL=http://localhost/api
+      - RECOMMENDATION_ENGINE_URL=http://recommendation-service:8000
+      - INTERNAL_API_KEY=${INTERNAL_API_KEY:-capstone_secret_mesh_key_abc123_change_in_production}
+      - JWT_SECRET=${JWT_SECRET:-insecure_jwt_secret_override_in_env}
     security_opt:
       - "no-new-privileges:true"
     cap_drop:
